@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PharmaCare"
+version = "1.0.0"
+id = "artifacts/pharmacare"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24193
+
+[services.development]
+run = "pnpm --filter @workspace/pharmacare run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pharmacare", "run", "build" ]
+publicDir = "artifacts/pharmacare/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24193"
+BASE_PATH = "/"

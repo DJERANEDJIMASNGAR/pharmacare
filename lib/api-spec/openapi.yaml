@@ -1,22 +1,36 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PharmaCare API - Système de gestion de pharmacie
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: medicaments
+    description: Medication management
+  - name: stocks
+    description: Stock management
+  - name: fournisseurs
+    description: Supplier management
+  - name: clients
+    description: Client management
+  - name: ventes
+    description: Sales management
+  - name: dashboard
+    description: Dashboard statistics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,655 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user info
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  # USERS
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # MEDICAMENTS
+  /medicaments:
+    get:
+      operationId: listMedicaments
+      tags: [medicaments]
+      summary: List all medications
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: categorie
+          in: query
+          schema:
+            type: string
+        - name: lowStock
+          in: query
+          schema:
+            type: boolean
+        - name: expiringSoon
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of medications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medicament"
+
+    post:
+      operationId: createMedicament
+      tags: [medicaments]
+      summary: Create a medication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicamentInput"
+      responses:
+        "201":
+          description: Medication created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicament"
+
+  /medicaments/{id}:
+    get:
+      operationId: getMedicament
+      tags: [medicaments]
+      summary: Get a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Medication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicament"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateMedicament
+      tags: [medicaments]
+      summary: Update a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicamentUpdate"
+      responses:
+        "200":
+          description: Updated medication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicament"
+
+    delete:
+      operationId: deleteMedicament
+      tags: [medicaments]
+      summary: Delete a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # STOCKS
+  /stocks:
+    get:
+      operationId: listStocks
+      tags: [stocks]
+      summary: List stock movements
+      parameters:
+        - name: medicamentId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [entree, sortie, ajustement]
+      responses:
+        "200":
+          description: List of stock movements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockMouvement"
+
+    post:
+      operationId: createStockMouvement
+      tags: [stocks]
+      summary: Create a stock movement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockMouvementInput"
+      responses:
+        "201":
+          description: Stock movement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockMouvement"
+
+  /stocks/alerts:
+    get:
+      operationId: getStockAlerts
+      tags: [stocks]
+      summary: Get stock alerts (low stock, out of stock, expiring)
+      responses:
+        "200":
+          description: Stock alerts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockAlerts"
+
+  # FOURNISSEURS
+  /fournisseurs:
+    get:
+      operationId: listFournisseurs
+      tags: [fournisseurs]
+      summary: List all suppliers
+      responses:
+        "200":
+          description: List of suppliers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Fournisseur"
+
+    post:
+      operationId: createFournisseur
+      tags: [fournisseurs]
+      summary: Create a supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FournisseurInput"
+      responses:
+        "201":
+          description: Supplier created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fournisseur"
+
+  /fournisseurs/{id}:
+    get:
+      operationId: getFournisseur
+      tags: [fournisseurs]
+      summary: Get a supplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fournisseur"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateFournisseur
+      tags: [fournisseurs]
+      summary: Update a supplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FournisseurUpdate"
+      responses:
+        "200":
+          description: Updated supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fournisseur"
+
+    delete:
+      operationId: deleteFournisseur
+      tags: [fournisseurs]
+      summary: Delete a supplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # CLIENTS
+  /clients:
+    get:
+      operationId: listClients
+      tags: [clients]
+      summary: List all clients
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Client"
+
+    post:
+      operationId: createClient
+      tags: [clients]
+      summary: Create a client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientInput"
+      responses:
+        "201":
+          description: Client created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+
+  /clients/{id}:
+    get:
+      operationId: getClient
+      tags: [clients]
+      summary: Get a client with purchase history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientDetail"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateClient
+      tags: [clients]
+      summary: Update a client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientUpdate"
+      responses:
+        "200":
+          description: Updated client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+
+    delete:
+      operationId: deleteClient
+      tags: [clients]
+      summary: Delete a client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # VENTES
+  /ventes:
+    get:
+      operationId: listVentes
+      tags: [ventes]
+      summary: List all sales
+      parameters:
+        - name: clientId
+          in: query
+          schema:
+            type: integer
+        - name: dateDebut
+          in: query
+          schema:
+            type: string
+        - name: dateFin
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of sales
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vente"
+
+    post:
+      operationId: createVente
+      tags: [ventes]
+      summary: Create a sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VenteInput"
+      responses:
+        "201":
+          description: Sale created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vente"
+
+  /ventes/{id}:
+    get:
+      operationId: getVente
+      tags: [ventes]
+      summary: Get a sale with details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sale detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VenteDetail"
+        "404":
+          description: Not found
+
+    delete:
+      operationId: deleteVente
+      tags: [ventes]
+      summary: Delete a sale
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # DASHBOARD
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/ventes-evolution:
+    get:
+      operationId: getVentesEvolution
+      tags: [dashboard]
+      summary: Sales evolution over last 30 days
+      responses:
+        "200":
+          description: Sales evolution data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VenteEvolutionPoint"
+
+  /dashboard/top-medicaments:
+    get:
+      operationId: getTopMedicaments
+      tags: [dashboard]
+      summary: Top selling medications
+      responses:
+        "200":
+          description: Top medications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopMedicament"
+
+  /dashboard/categories-repartition:
+    get:
+      operationId: getCategoriesRepartition
+      tags: [dashboard]
+      summary: Medication categories distribution
+      responses:
+        "200":
+          description: Categories distribution
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategorieRepartition"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +697,463 @@ components:
       required:
         - status
 
+    # AUTH
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [nom, email, password, role]
+      properties:
+        nom:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, pharmacien, caissier]
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    # USER
+    User:
+      type: object
+      required: [id, nom, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        createdAt:
+          type: string
+
+    UserInput:
+      type: object
+      required: [nom, email, password, role]
+      properties:
+        nom:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, pharmacien, caissier]
+
+    UserUpdate:
+      type: object
+      properties:
+        nom:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, pharmacien, caissier]
+
+    # MEDICAMENT
+    Medicament:
+      type: object
+      required: [id, nom, categorie, prixAchat, prixVente, quantite, dateExpiration, createdAt]
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        categorie:
+          type: string
+        description:
+          type: ["string", "null"]
+        prixAchat:
+          type: number
+        prixVente:
+          type: number
+        quantite:
+          type: integer
+        seuilAlerte:
+          type: integer
+        dateExpiration:
+          type: string
+        codeBarres:
+          type: ["string", "null"]
+        fabricant:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MedicamentInput:
+      type: object
+      required: [nom, categorie, prixAchat, prixVente, quantite, dateExpiration]
+      properties:
+        nom:
+          type: string
+        categorie:
+          type: string
+        description:
+          type: string
+        prixAchat:
+          type: number
+        prixVente:
+          type: number
+        quantite:
+          type: integer
+        seuilAlerte:
+          type: integer
+        dateExpiration:
+          type: string
+        codeBarres:
+          type: string
+        fabricant:
+          type: string
+
+    MedicamentUpdate:
+      type: object
+      properties:
+        nom:
+          type: string
+        categorie:
+          type: string
+        description:
+          type: string
+        prixAchat:
+          type: number
+        prixVente:
+          type: number
+        quantite:
+          type: integer
+        seuilAlerte:
+          type: integer
+        dateExpiration:
+          type: string
+        codeBarres:
+          type: string
+        fabricant:
+          type: string
+
+    # STOCK
+    StockMouvement:
+      type: object
+      required: [id, medicamentId, type, quantite, dateOperation, createdAt]
+      properties:
+        id:
+          type: integer
+        medicamentId:
+          type: integer
+        medicamentNom:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [entree, sortie, ajustement]
+        quantite:
+          type: integer
+        motif:
+          type: ["string", "null"]
+        dateOperation:
+          type: string
+        createdAt:
+          type: string
+
+    StockMouvementInput:
+      type: object
+      required: [medicamentId, type, quantite]
+      properties:
+        medicamentId:
+          type: integer
+        type:
+          type: string
+          enum: [entree, sortie, ajustement]
+        quantite:
+          type: integer
+        motif:
+          type: string
+
+    StockAlerts:
+      type: object
+      required: [stockFaible, ruptureStock, expires, expirantBientot]
+      properties:
+        stockFaible:
+          type: array
+          items:
+            $ref: "#/components/schemas/Medicament"
+        ruptureStock:
+          type: array
+          items:
+            $ref: "#/components/schemas/Medicament"
+        expires:
+          type: array
+          items:
+            $ref: "#/components/schemas/Medicament"
+        expirantBientot:
+          type: array
+          items:
+            $ref: "#/components/schemas/Medicament"
+
+    # FOURNISSEUR
+    Fournisseur:
+      type: object
+      required: [id, nom, createdAt]
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        telephone:
+          type: ["string", "null"]
+        adresse:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    FournisseurInput:
+      type: object
+      required: [nom]
+      properties:
+        nom:
+          type: string
+        telephone:
+          type: string
+        adresse:
+          type: string
+        email:
+          type: string
+
+    FournisseurUpdate:
+      type: object
+      properties:
+        nom:
+          type: string
+        telephone:
+          type: string
+        adresse:
+          type: string
+        email:
+          type: string
+
+    # CLIENT
+    Client:
+      type: object
+      required: [id, nom, createdAt]
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        telephone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        adresse:
+          type: ["string", "null"]
+        totalAchats:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    ClientDetail:
+      type: object
+      required: [id, nom, createdAt, ventes]
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        telephone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        adresse:
+          type: ["string", "null"]
+        totalAchats:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+        ventes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Vente"
+
+    ClientInput:
+      type: object
+      required: [nom]
+      properties:
+        nom:
+          type: string
+        telephone:
+          type: string
+        email:
+          type: string
+        adresse:
+          type: string
+
+    ClientUpdate:
+      type: object
+      properties:
+        nom:
+          type: string
+        telephone:
+          type: string
+        email:
+          type: string
+        adresse:
+          type: string
+
+    # VENTE
+    VenteItem:
+      type: object
+      required: [medicamentId, quantite, prixUnitaire]
+      properties:
+        medicamentId:
+          type: integer
+        medicamentNom:
+          type: ["string", "null"]
+        quantite:
+          type: integer
+        prixUnitaire:
+          type: number
+
+    Vente:
+      type: object
+      required: [id, numeroFacture, dateVente, montantTotal, createdAt]
+      properties:
+        id:
+          type: integer
+        numeroFacture:
+          type: string
+        dateVente:
+          type: string
+        clientId:
+          type: ["integer", "null"]
+        clientNom:
+          type: ["string", "null"]
+        userId:
+          type: ["integer", "null"]
+        userNom:
+          type: ["string", "null"]
+        montantTotal:
+          type: number
+        createdAt:
+          type: string
+
+    VenteDetail:
+      type: object
+      required: [id, numeroFacture, dateVente, montantTotal, items, createdAt]
+      properties:
+        id:
+          type: integer
+        numeroFacture:
+          type: string
+        dateVente:
+          type: string
+        clientId:
+          type: ["integer", "null"]
+        clientNom:
+          type: ["string", "null"]
+        userId:
+          type: ["integer", "null"]
+        userNom:
+          type: ["string", "null"]
+        montantTotal:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/VenteItem"
+        createdAt:
+          type: string
+
+    VenteInput:
+      type: object
+      required: [items]
+      properties:
+        clientId:
+          type: integer
+        userId:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/VenteItemInput"
+
+    VenteItemInput:
+      type: object
+      required: [medicamentId, quantite]
+      properties:
+        medicamentId:
+          type: integer
+        quantite:
+          type: integer
+
+    # DASHBOARD
+    DashboardStats:
+      type: object
+      required: [totalMedicaments, totalVentes, chiffreAffaires, totalClients, totalFournisseurs, alertesStock]
+      properties:
+        totalMedicaments:
+          type: integer
+        totalVentes:
+          type: integer
+        chiffreAffaires:
+          type: number
+        totalClients:
+          type: integer
+        totalFournisseurs:
+          type: integer
+        alertesStock:
+          type: integer
+
+    VenteEvolutionPoint:
+      type: object
+      required: [date, montant, nombreVentes]
+      properties:
+        date:
+          type: string
+        montant:
+          type: number
+        nombreVentes:
+          type: integer
+
+    TopMedicament:
+      type: object
+      required: [id, nom, quantiteVendue, chiffreAffaires]
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        quantiteVendue:
+          type: integer
+        chiffreAffaires:
+          type: number
+
+    CategorieRepartition:
+      type: object
+      required: [categorie, nombre, pourcentage]
+      properties:
+        categorie:
+          type: string
+        nombre:
+          type: integer
+        pourcentage:
+          type: number
