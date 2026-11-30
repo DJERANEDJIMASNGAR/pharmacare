@@ -1,7 +1,8 @@
 import { useGetDashboardStats, useGetVentesEvolution, useGetTopMedicaments, useGetCategoriesRepartition } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Pill, DollarSign, Users, Truck, AlertTriangle, ArrowUpRight } from "lucide-react";
+import { formatFCFA } from "@/lib/utils";
+import { Pill, Banknote, Users, Truck, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 export default function Dashboard() {
@@ -25,10 +26,10 @@ export default function Dashboard() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Revenus</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
+              <Banknote className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{statsLoading ? "-" : `${stats?.chiffreAffaires.toLocaleString('fr-FR')} €`}</div>
+              <div className="text-2xl font-bold whitespace-nowrap">{statsLoading ? "-" : <>{new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(stats?.chiffreAffaires ?? 0)} <span className="text-sm font-medium text-muted-foreground">FCFA</span></>}</div>
             </CardContent>
           </Card>
           <Card>
@@ -91,8 +92,8 @@ export default function Dashboard() {
                   <LineChart data={evolution} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
                     <XAxis dataKey="date" tick={{fontSize: 12}} tickMargin={10} stroke="#888888" />
-                    <YAxis tickFormatter={(value) => `${value}€`} tick={{fontSize: 12}} stroke="#888888" />
-                    <Tooltip formatter={(value) => [`${value} €`, "Montant"]} labelStyle={{color: 'black'}} />
+                    <YAxis tickFormatter={(value) => new Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(Number(value))} tick={{fontSize: 12}} stroke="#888888" />
+                    <Tooltip formatter={(value) => [formatFCFA(value as number), "Montant"]} labelStyle={{color: 'black'}} />
                     <Line type="monotone" dataKey="montant" stroke="#0e7490" strokeWidth={3} dot={{r: 4}} activeDot={{r: 6}} />
                   </LineChart>
                 </ResponsiveContainer>
