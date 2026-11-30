@@ -133,7 +133,7 @@ export default function MedicamentDetail() {
                     name="prixAchat"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Prix Achat (€)</FormLabel>
+                        <FormLabel>Prix d'achat (FCFA)</FormLabel>
                         <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
@@ -144,7 +144,7 @@ export default function MedicamentDetail() {
                     name="prixVente"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Prix Vente (€)</FormLabel>
+                        <FormLabel>Prix de vente (FCFA)</FormLabel>
                         <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
