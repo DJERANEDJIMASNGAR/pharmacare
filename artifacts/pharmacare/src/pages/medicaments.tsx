@@ -5,6 +5,7 @@ import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatFCFA } from "@/lib/utils";
 import { Pill, Search, Plus, Trash2, Edit } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useQueryClient } from "@tanstack/react-query";
@@ -90,7 +91,7 @@ export default function Medicaments() {
                           {med.quantite}
                         </span>
                       </TableCell>
-                      <TableCell>{med.prixVente} €</TableCell>
+                      <TableCell>{formatFCFA(med.prixVente)}</TableCell>
                       <TableCell>{format(new Date(med.dateExpiration), 'dd/MM/yyyy')}</TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="icon" onClick={() => handleDelete(med.id)}>
